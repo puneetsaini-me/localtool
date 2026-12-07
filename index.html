@@ -386,12 +386,13 @@ const route=()=>{const h=location.hash.slice(1);
 $('#sq').oninput=()=>location.hash?location.hash='':home();
 addEventListener('hashchange',route);route();
 
-/* Visitor counter: the ONLY network call besides loading libraries. Sends no file data.
-   Counts each browser once (localStorage flag). Third-party service: counterapi.dev */
-(async()=>{try{let seen=0;try{seen=localStorage.getItem('lt_seen')}catch(e){}
-  const r=await fetch('https://api.counterapi.dev/v1/localtools-puneet750/visitors/'+(seen?'':'up')),j=await r.json();
+/* Visitor counter. Needs your own tiny Cloudflare Worker (see below); paste its URL here.
+   Leave empty to hide the counter. Sends no file data. Counts each browser once (localStorage flag). */
+const COUNTER_URL='https://sweet-bonus-4940.careerxp365.workers.dev'; // e.g. 'https://localtools-counter.YOURNAME.workers.dev'
+(async()=>{if(!COUNTER_URL)return;try{let seen=0;try{seen=localStorage.getItem('lt_seen')}catch(e){}
+  const r=await fetch(COUNTER_URL+(seen?'':'?hit=1'));if(!r.ok)throw Error('counter HTTP '+r.status);const j=await r.json();
   if(!seen)try{localStorage.setItem('lt_seen',1)}catch(e){}
-  $('#cnt').textContent='👥 '+Number(j.count).toLocaleString()+' users'}catch(e){}})();
+  $('#cnt').textContent='👥 '+Number(j.count).toLocaleString()+' users'}catch(e){console.warn('Visitor counter unavailable:',e.message)}})();
 </script>
 </body>
 </html>
