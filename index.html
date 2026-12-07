@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LocalTools – free tools, your files never leave your device</title>
+<style>
+:root{--bg:#0f1117;--card:#181b24;--tx:#e8eaf0;--mu:#9aa0b5;--ac:#ff6b4a;--bd:#2a2e3d;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx)}
+header{background:var(--card);border-bottom:1px solid var(--bd);padding:12px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header a{color:var(--tx);text-decoration:none;font-weight:700;font-size:20px}
+header a b{color:var(--ac)}
+.badge{margin-left:auto;font-size:13px;color:var(--mu)}
+main{max-width:1180px;margin:0 auto;padding:20px}
+h2{margin:28px 0 12px;font-size:16px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu)}
+input[type=search],textarea,input[type=text],select{width:100%;padding:10px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);font:inherit}
+textarea{min-height:200px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.card{display:block;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;text-decoration:none;color:inherit;transition:.15s}
+.card:hover{border-color:var(--ac);transform:translateY(-2px)}
+.card i{font-style:normal;font-size:28px}
+.card b{display:block;margin-top:6px}
+.card span{font-size:13px;color:var(--mu)}
+.layout{display:grid;grid-template-columns:1fr 300px;gap:20px;align-items:start}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:20px}
+.drop{border:2px dashed var(--bd);border-radius:12px;padding:32px;text-align:center;cursor:pointer;color:var(--mu);margin-bottom:14px}
+.drop.on,.drop:hover{border-color:var(--ac);color:var(--tx)}
+button{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer}
+button.sm{padding:3px 9px;background:var(--bd);color:var(--tx);font-weight:400}
+button:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;margin-bottom:6px}
+.row span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.thumbs{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.th{border:1px solid var(--bd);border-radius:8px;padding:6px;text-align:center;cursor:grab;background:var(--bg)}
+.th .pv{height:150px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.th canvas{max-width:100%;max-height:140px;transition:transform .2s}
+.th.del{opacity:.3}
+label{display:block;margin:10px 0;font-size:14px}
+.mu{color:var(--mu)}
+.st{margin-top:12px;font-weight:600}.st.err{color:var(--ac)}
+.ad{border:1px dashed var(--bd);color:var(--mu);font-size:12px;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:8px;margin:16px 0;background:repeating-linear-gradient(45deg,transparent 0 8px,rgba(128,128,128,.05) 8px 16px)}
+.ad.top,.ad.bottom{min-height:90px}.ad.side{min-height:600px;margin-top:0}
+footer{text-align:center;color:var(--mu);font-size:13px;padding:30px}
+.hb{color:var(--tx);text-decoration:none;border:1px solid var(--bd);padding:6px 12px;border-radius:8px;font-size:14px;display:inline-block}.hb:hover{border-color:var(--ac)}
+.hb.coffee{background:#ffdd00;color:#000;border-color:#ffdd00;font-weight:600}
+header input[type=search]{max-width:340px;flex:1;min-width:140px}
+nav{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.code{background:#0b0d12;border:1px solid var(--bd);border-radius:8px;padding:12px;overflow:auto;max-height:520px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;margin:0;white-space:pre-wrap;word-break:break-word}
+.k{color:#7cc4ff}.s{color:#a5e075}.n{color:#ffb86c}.b{color:#ff79c6}
+details{font:13px/1.7 ui-monospace,Menlo,Consolas,monospace}summary{cursor:pointer}.ind{margin-left:20px;border-left:1px dotted var(--bd);padding-left:10px}.ind0{margin-left:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:700px){.two{grid-template-columns:1fr}}
+.dl{font:13px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;padding:1px 8px;border-radius:3px}.dl.add{background:rgba(70,180,90,.18)}.dl.del{background:rgba(230,70,70,.18)}
+.dl mark{background:rgba(255,200,0,.4);color:inherit;border-radius:2px}
+input[type=number],input[type=text]{padding:6px 8px}input[type=number]{width:96px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx)}
+.panel2{margin-top:10px;padding:10px 12px;border:1px solid var(--bd);border-radius:8px;line-height:1.9}
+h3{margin:18px 0 6px;font-size:15px}input[type=range]{width:240px;vertical-align:middle}output{margin-left:8px}
+.qr{background:#fff;padding:12px;border-radius:8px;display:inline-block}.qr svg{width:260px;height:260px;display:block}
+.row img{border-radius:4px}
+iframe{width:100%;height:480px;border:1px solid var(--bd);border-radius:8px;background:#fff}
+</style>
+</head>
+<body>
+<header>
+  <a href="#">Local<b>Tools</b></a>
+  <input type="search" id="sq" placeholder="Search tools…">
+  <nav><a class="hb" href="#contact">✉️ Contact</a><a class="hb coffee" href="https://buymeacoffee.com/puneet.saini" target="_blank" rel="noopener">☕ Buy me a coffee</a></nav>
+</header>
+<main>
+  <!-- AD SLOT: top. Replace the inner text with your AdSense / ad network code. -->
+  <div class="ad top" data-slot="top">Ad space · 728×90 (leaderboard)</div>
+  <div id="app"></div>
+  <div class="ad bottom" data-slot="bottom">Ad space · 728×90 / responsive</div>
+</main>
+<footer>🔒 Your files never leave your device · <span id="cnt"></span><br>The only network calls are loading tool libraries and an anonymous visitor counter.</footer>
+
+<script>
+/* ============ Core helpers ============ */
+const T=[], tool=t=>T.push(t);
+const $=(s,e=document)=>e.querySelector(s);
+const E=(tag,props={},...kids)=>{const e=document.createElement(tag);Object.assign(e,props);kids.flat().forEach(k=>e.append(k));return e};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const btn=(t,fn,cls='')=>E('button',{textContent:t,onclick:fn,className:cls});
+const base=n=>n.replace(/\.[^.]+$/,'');
+const st=(box,msg,err)=>{let s=$('.st',box);if(!s){s=E('p',{className:'st'});box.append(s)}s.className='st'+(err?' err':'');s.textContent=msg};
+const dl=(data,name,type='application/pdf')=>{const b=data instanceof Blob?data:new Blob([data],{type});const a=E('a',{href:URL.createObjectURL(b),download:name});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)};
+const toBlob=(c,t='image/jpeg',q=.92)=>new Promise(r=>c.toBlob(r,t,q));
+
+/* Libraries load lazily, only when a tool needs them (all from cdnjs). */
+const CDN='https://cdnjs.cloudflare.com/ajax/libs/';
+const LIBS={pdflib:CDN+'pdf-lib/1.17.1/pdf-lib.min.js',pdfjs:CDN+'pdf.js/3.11.174/pdf.min.js',jszip:CDN+'jszip/3.10.1/jszip.min.js',mammoth:CDN+'mammoth/1.6.0/mammoth.browser.min.js'};
+const _p={};
+const lib=k=>_p[k]||(_p[k]=new Promise((ok,no)=>{const s=E('script',{src:LIBS[k]});s.onload=()=>{if(k==='pdfjs')pdfjsLib.GlobalWorkerOptions.workerSrc=CDN+'pdf.js/3.11.174/pdf.worker.min.js';ok()};s.onerror=()=>no(new Error('Could not load '+k));document.head.append(s)}));
+
+/* "1-3,5,8-" -> zero-based indices */
+const rng=(s,n)=>{const o=[];s.split(',').forEach(p=>{p=p.trim();if(!p)return;let[a,b]=p.split('-').map(x=>x.trim());a=a?+a:1;b=b===undefined?a:(b?+b:n);if(!(a>=1&&a<=b&&b<=n))throw Error(`Bad range "${p}" (document has ${n} pages)`);for(let i=a;i<=b;i++)o.push(i-1)});if(!o.length)throw Error('Enter at least one page or range');return o};
+
+/* File picker with drag & drop */
+const picker=(el,{accept,multiple,label='Drop files here or click to choose',cam},cb)=>{
+  const inp=E('input',{type:'file',accept,multiple:!!multiple,hidden:true});
+  const z=E('div',{className:'drop',textContent:label,onclick:()=>inp.click()});
+  const go=fs=>fs.length&&cb([...fs]);
+  inp.onchange=()=>{go(inp.files);inp.value=''};
+  z.ondragover=e=>{e.preventDefault();z.classList.add('on')};z.ondragleave=()=>z.classList.remove('on');
+  z.ondrop=e=>{e.preventDefault();z.classList.remove('on');go(e.dataTransfer.files)};
+  el.append(z,inp);
+  if(cam){const c=E('input',{type:'file',accept:'image/*',capture:'environment',hidden:true,onchange:()=>{go(c.files);c.value=''}});el.append(c,btn('📷 Use camera (phones)',()=>c.click(),'sm'),E('br'),E('br'))}
+};
+
+/* Ordered multi-file list (used by Merge and Scan to PDF) */
+const multi=(el,{accept,min,text,cam,go})=>{
+  let fs=[];const list=E('div'),b=btn(text,async()=>{try{st(box,'Working…');await go(fs);st(box,'Done ✔ Nothing was uploaded.')}catch(e){st(box,e.message,1)}}),box=E('div');
+  const draw=()=>{list.innerHTML='';fs.forEach((f,i)=>{const r=E('div',{className:'row'},E('span',{textContent:f.name}),
+    btn('↑',()=>{if(i){[fs[i-1],fs[i]]=[fs[i],fs[i-1]];draw()}},'sm'),btn('↓',()=>{if(i<fs.length-1){[fs[i+1],fs[i]]=[fs[i],fs[i+1]];draw()}},'sm'),btn('✕',()=>{fs.splice(i,1);draw()},'sm'));list.append(r)});b.disabled=fs.length<min};
+  picker(el,{accept,multiple:true,cam},n=>{fs.push(...n);draw()});
+  box.append(list,b);el.append(box);draw();
+};
+
+/* Single-PDF tool with a small form */
+const one=(el,form,text,act)=>{
+  const body=E('div');el.append(body);
+  picker(el,{accept:'.pdf'},async([f])=>{
+    try{await lib('pdflib');const doc=await PDFLib.PDFDocument.load(await f.arrayBuffer(),{ignoreEncryption:true}),n=doc.getPageCount();
+      body.innerHTML=`<p class="mu">${esc(f.name)} · ${n} pages</p>${form}`;
+      body.append(btn(text,async()=>{try{st(body,'Working…');await act(doc,n,f,body);st(body,'Done ✔ Nothing was uploaded.')}catch(e){st(body,e.message,1)}}));
+    }catch(e){st(body,'Could not read PDF: '+e.message,1)}});
+};
+const subset=async(doc,idx)=>{const o=await PDFLib.PDFDocument.create();(await o.copyPages(doc,idx)).forEach(p=>o.addPage(p));return o};
+
+/* ============ PDF tools ============ */
+tool({id:'merge',name:'Merge PDF',cat:'PDF',icon:'🧩',desc:'Combine PDFs in any order',run:el=>
+  multi(el,{accept:'.pdf',min:2,text:'Merge PDFs',go:async fs=>{await lib('pdflib');const o=await PDFLib.PDFDocument.create();
+    for(const f of fs){const s=await PDFLib.PDFDocument.load(await f.arrayBuffer(),{ignoreEncryption:true});(await o.copyPages(s,s.getPageIndices())).forEach(p=>o.addPage(p))}
+    dl(await o.save(),'merged.pdf')}})});
+
+tool({id:'split',name:'Split PDF',cat:'PDF',icon:'✂️',desc:'Split by ranges or every page',run:el=>
+  one(el,`<label>Ranges, one file each (e.g. 1-3,4-6,7-)<input type="text" id="r" placeholder="1-3,4-6"></label><label><input type="checkbox" id="ev"> Every page as a separate file</label>`,'Split',async(doc,n,f,b)=>{
+    await lib('jszip');const parts=$('#ev',b).checked?[...Array(n)].map((_,i)=>String(i+1)):$('#r',b).value.split(',').filter(x=>x.trim());
+    if(!parts.length)throw Error('Enter ranges or tick "every page"');
+    const z=new JSZip();for(let i=0;i<parts.length;i++)z.file(`${base(f.name)}_part${i+1}.pdf`,await (await subset(doc,rng(parts[i],n))).save());
+    dl(await z.generateAsync({type:'blob'}),base(f.name)+'_split.zip','application/zip')})});
+
+tool({id:'remove',name:'Remove Pages',cat:'PDF',icon:'🗑️',desc:'Delete pages from a PDF',run:el=>
+  one(el,`<label>Pages to remove (e.g. 2,5-7)<input type="text" id="r"></label>`,'Remove pages',async(doc,n,f,b)=>{
+    const rm=new Set(rng($('#r',b).value,n)),keep=[...Array(n).keys()].filter(i=>!rm.has(i));
+    if(!keep.length)throw Error('You cannot remove every page');dl(await (await subset(doc,keep)).save(),base(f.name)+'_trimmed.pdf')})});
+
+tool({id:'extract',name:'Extract Pages',cat:'PDF',icon:'📤',desc:'Pull selected pages into a new PDF',run:el=>
+  one(el,`<label>Pages to extract, in order (e.g. 1,3,5-8)<input type="text" id="r"></label>`,'Extract',async(doc,n,f,b)=>
+    dl(await (await subset(doc,rng($('#r',b).value,n))).save(),base(f.name)+'_extract.pdf'))});
+
+tool({id:'organize',name:'Organize PDF',cat:'PDF',icon:'🗂️',desc:'Reorder, rotate and delete pages visually',run:el=>{
+  const grid=E('div',{className:'grid thumbs'}),box=E('div');let pg=[],file,drag=-1;
+  const draw=()=>{grid.innerHTML='';pg.forEach((p,k)=>{const pv=E('div',{className:'pv'},p.c);p.c.style.transform=`rotate(${p.rot}deg)`;
+    const c=E('div',{className:'th'+(p.del?' del':''),draggable:true},pv,E('div',{textContent:'Page '+(p.i+1),className:'mu'}),
+      btn('⟲',()=>{p.rot=(p.rot+270)%360;draw()},'sm'),' ',btn('⟳',()=>{p.rot=(p.rot+90)%360;draw()},'sm'),' ',btn(p.del?'↩':'✕',()=>{p.del=!p.del;draw()},'sm'));
+    c.ondragstart=()=>drag=k;c.ondragover=e=>e.preventDefault();c.ondrop=()=>{if(drag<0||drag===k)return;pg.splice(k,0,pg.splice(drag,1)[0]);drag=-1;draw()};grid.append(c)})};
+  picker(el,{accept:'.pdf'},async([f])=>{file=f;try{st(box,'Rendering previews…');await Promise.all([lib('pdfjs'),lib('pdflib')]);
+    const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;pg=[];
+    for(let i=1;i<=pdf.numPages;i++){const p=await pdf.getPage(i),v=p.getViewport({scale:.35}),c=E('canvas',{width:v.width,height:v.height});await p.render({canvasContext:c.getContext('2d'),viewport:v}).promise;pg.push({i:i-1,c,rot:0,del:0});if(i%5===0||i===pdf.numPages)draw()}
+    st(box,'Drag to reorder · rotate · delete, then save.')}catch(e){st(box,e.message,1)}});
+  el.append(grid,box,E('br'),btn('Save PDF',async()=>{try{const keep=pg.filter(p=>!p.del);if(!keep.length)throw Error('No pages left');
+    const src=await PDFLib.PDFDocument.load(await file.arrayBuffer(),{ignoreEncryption:true}),o=await PDFLib.PDFDocument.create();
+    for(const p of keep){const[cp]=await o.copyPages(src,[p.i]);cp.setRotation(PDFLib.degrees((cp.getRotation().angle+p.rot)%360));o.addPage(cp)}
+    dl(await o.save(),base(file.name)+'_organized.pdf');st(box,'Done ✔ Nothing was uploaded.')}catch(e){st(box,e.message,1)}}))}});
+
+tool({id:'scan',name:'Scan / Images to PDF',cat:'PDF',icon:'📷',desc:'Photos, scans or camera shots into one PDF',run:el=>
+  multi(el,{accept:'image/*',min:1,cam:true,text:'Create PDF',go:async fs=>{await lib('pdflib');const o=await PDFLib.PDFDocument.create();
+    for(const f of fs){const bm=await createImageBitmap(f),c=E('canvas',{width:bm.width,height:bm.height});c.getContext('2d').drawImage(bm,0,0);
+      const img=await o.embedJpg(await (await toBlob(c,'image/jpeg',.9)).arrayBuffer()),w=595,h=w*bm.height/bm.width;o.addPage([w,h]).drawImage(img,{x:0,y:0,width:w,height:h})}
+    dl(await o.save(),'scan.pdf')}})});
+
+tool({id:'pdf2jpg',name:'PDF to JPG',cat:'PDF',icon:'🖼️',desc:'Every page as an image (ZIP)',run:el=>{
+  const box=E('div');el.append(box);
+  picker(el,{accept:'.pdf'},async([f])=>{try{st(box,'Converting…');await Promise.all([lib('pdfjs'),lib('jszip')]);
+    const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise,z=new JSZip();
+    for(let i=1;i<=pdf.numPages;i++){const p=await pdf.getPage(i),v=p.getViewport({scale:2}),c=E('canvas',{width:v.width,height:v.height});await p.render({canvasContext:c.getContext('2d'),viewport:v}).promise;z.file(`page-${i}.jpg`,await toBlob(c));st(box,`Page ${i}/${pdf.numPages}…`)}
+    dl(await z.generateAsync({type:'blob'}),base(f.name)+'_images.zip','application/zip');st(box,'Done ✔ Nothing was uploaded.')}catch(e){st(box,e.message,1)}})}});
+
+tool({id:'word2pdf',name:'Word to PDF',cat:'Convert',icon:'📄',desc:'.docx to PDF (basic formatting)',run:el=>{
+  const box=E('div');el.append(box);
+  picker(el,{accept:'.docx'},async([f])=>{try{await lib('mammoth');const r=await mammoth.convertToHtml({arrayBuffer:await f.arrayBuffer()});
+    const fr=E('iframe');fr.srcdoc=`<style>body{font:12pt Georgia,serif;margin:2cm}img{max-width:100%}table{border-collapse:collapse}td,th{border:1px solid #999;padding:4px}</style>${r.value}`;
+    box.innerHTML='<p class="mu">Preview. Click the button, then choose <b>Save as PDF</b> as the printer. Complex layouts (headers, exact fonts) may differ from Word.</p>';
+    box.append(fr,E('br'),btn('Save as PDF',()=>fr.contentWindow.print()))}catch(e){st(box,e.message,1)}})}});
+
+/* ============ Shared helpers for the new tools ============ */
+Object.assign(LIBS,{bjs:CDN+'js-beautify/1.15.1/beautify.min.js',bcss:CDN+'js-beautify/1.15.1/beautify-css.min.js',bhtml:CDN+'js-beautify/1.15.1/beautify-html.min.js',terser:'https://cdn.jsdelivr.net/npm/terser@5.31.0/dist/bundle.min.js',qr:CDN+'qrcode-generator/1.4.4/qrcode.min.js'});
+const copy=(t,b)=>{navigator.clipboard.writeText(t);if(b){const o=b.textContent;b.textContent='Copied ✔';setTimeout(()=>b.textContent=o,1200)}};
+const sz=n=>n>1048576?(n/1048576).toFixed(2)+' MB':(n/1024).toFixed(1)+' KB';
+const ta=(ph,ro)=>E('textarea',{placeholder:ph||'',readOnly:!!ro});
+const hl=s=>s.replace(/("(?:\\.|[^"\\])*")(\s*:)?|(true|false|null)|(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)|([\s\S])/g,(m,str,col,kw,num)=>str?`<span class="${col?'k':'s'}">${esc(str)}</span>${esc(col||'')}`:kw?`<span class="b">${m}</span>`:num?`<span class="n">${m}</span>`:esc(m));
+const b2s=b=>{let s='';for(let k=0;k<b.length;k+=8192)s+=String.fromCharCode(...b.subarray(k,k+8192));return s};
+const b64u=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');s+='='.repeat((4-s.length%4)%4);return new TextDecoder().decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0)))};
+const MIME={jpg:'image/jpeg',png:'image/png',webp:'image/webp'};
+const enc=async(bm,w,h,fmt,q)=>{const c=E('canvas',{width:w,height:h}),x=c.getContext('2d');if(fmt==='jpg'){x.fillStyle='#fff';x.fillRect(0,0,w,h)}x.drawImage(bm,0,0,w,h);return toBlob(c,MIME[fmt],q)};
+const rnd=n=>{const a=new Uint32Array(1),lim=Math.floor(2**32/n)*n;let x;do{crypto.getRandomValues(a);x=a[0]}while(x>=lim);return x%n};
+
+/* Bulk image processor: re-runs live when any control changes */
+const batch=(el,{controls='',fn,zip='images.zip'})=>{
+  let fs=[],res=[],tm;const ctl=E('div',{innerHTML:controls}),list=E('div'),zb=btn('Download all (ZIP)',async()=>{await lib('jszip');const z=new JSZip();res.forEach((r,i)=>z.file(`${i+1}-${r.name}`,r.blob));dl(await z.generateAsync({type:'blob'}),zip,'application/zip')});
+  zb.hidden=true;
+  const sync=()=>ctl.querySelectorAll('output').forEach(o=>o.textContent=o.previousElementSibling.value);
+  const run=async()=>{res=[];list.innerHTML='';for(const f of fs){const row=E('div',{className:'row'});list.append(row);
+    try{const r=await fn(f,ctl);res.push(r);const d=(1-r.blob.size/f.size)*100;
+      row.append(E('img',{src:URL.createObjectURL(r.blob),height:40}),E('span',{textContent:r.name}),E('span',{className:'mu',style:'flex:none',textContent:`${sz(f.size)} → ${sz(r.blob.size)} (${d>=0?'-':'+'}${Math.abs(d).toFixed(0)}%)`}),btn('Download',()=>dl(r.blob,r.name,r.blob.type),'sm'))}
+    catch(e){row.textContent=f.name+': '+(e.message||'cannot process this file')}}zb.hidden=res.length<2};
+  ctl.oninput=ctl.onchange=()=>{sync();clearTimeout(tm);tm=setTimeout(run,250)};
+  picker(el,{accept:'image/*',multiple:true,label:'Drop images here or click to choose (multiple allowed)'},n=>{fs.push(...n);run()});
+  el.append(ctl,list,zb);sync();
+};
+const QS='<label>Quality <input type="range" id="q" min="1" max="100" value="80"><output></output>%</label>';
+
+/* ============ Developer tools ============ */
+const tree=(v,key,d=0)=>{
+  const lbl=key===undefined?'':`<span class="k">${esc(JSON.stringify(key))}</span>: `;
+  if(v&&typeof v==='object'){const a=Array.isArray(v),ks=Object.keys(v),dt=E('details',{open:d<2}),w=E('div',{className:'ind'});
+    dt.append(E('summary',{innerHTML:`${lbl}${a?'[':'{'} <span class="mu">${ks.length} ${a?'items':'keys'}</span>`}));ks.forEach(k=>w.append(tree(v[k],a?+k:k,d+1)));dt.append(w);return dt}
+  return E('div',{className:'ind0',innerHTML:lbl+hl(JSON.stringify(v))})};
+
+tool({id:'json',name:'JSON Beautifier & Validator',cat:'Developer',icon:'{ }',desc:'Format, validate, minify, collapsible tree view',run:el=>{
+  const i=ta('Paste JSON here'),out=E('div'),box=E('div'),sel=E('select',{innerHTML:'<option value="2">2 spaces</option><option value="4">4 spaces</option><option value="\t">Tab</option>'});let last='';
+  const go=m=>{try{const v=JSON.parse(i.value);st(box,'Valid JSON ✔');out.innerHTML='';
+    if(m==='tree')out.append(E('div',{className:'code'},tree(v)));
+    else{last=m==='min'?JSON.stringify(v):JSON.stringify(v,null,sel.value==='\t'?'\t':+sel.value);out.append(E('pre',{className:'code',innerHTML:hl(last)}))}}
+    catch(e){st(box,e.message,1);out.innerHTML=''}};
+  el.append(i,E('p'),sel,' ',btn('Beautify',()=>go('fmt')),' ',btn('Minify',()=>go('min')),' ',btn('Tree view',()=>go('tree')),' ',btn('Copy',e=>copy(last||i.value,e.target),'sm'),box,out)}});
+
+tool({id:'codemin',name:'JS / CSS / HTML Minifier',cat:'Developer',icon:'🗜️',desc:'Minify or format JavaScript, CSS and HTML',run:el=>{
+  const lang=E('select',{innerHTML:'<option>JavaScript</option><option>CSS</option><option>HTML</option>'}),i=ta('Paste code here'),o=ta('Result',1),box=E('div');
+  const act=async m=>{try{const L=lang.value,s=i.value;st(box,'Working…');let r;await Promise.all([lib('bjs'),lib('bcss'),lib('bhtml')]);
+    if(m==='fmt')r=(L==='JavaScript'?js_beautify:L==='CSS'?css_beautify:html_beautify)(s,{indent_size:2});
+    else if(L==='JavaScript'){await lib('terser');const x=await Terser.minify(s,{compress:true,mangle:true});r=x.code}
+    else if(L==='CSS')r=s.replace(/\/\*[\s\S]*?\*\//g,'').replace(/\s+/g,' ').replace(/\s*([{};,>])\s*/g,'$1').replace(/:\s+/g,':').replace(/;}/g,'}').trim();
+    else r=s.replace(/<!--(?!\[if)[\s\S]*?-->/g,'').replace(/>\s+</g,'><').replace(/\s{2,}/g,' ').trim();
+    o.value=r;st(box,`${s.length} → ${r.length} chars (${(100-r.length/Math.max(s.length,1)*100).toFixed(1)}% smaller)`)}catch(e){st(box,e.message||String(e),1)}};
+  el.append(lang,E('p'),i,E('p'),btn('Minify',()=>act('min')),' ',btn('Format',()=>act('fmt')),' ',btn('Copy',e=>copy(o.value,e.target),'sm'),box,o,
+    E('p',{className:'mu',textContent:'HTML minifier is basic: it does not protect <pre> or inline <script> whitespace.'}))}});
+
+tool({id:'jwt',name:'JWT Decoder',cat:'Developer',icon:'🪪',desc:'Inspect header, payload and expiry locally',run:el=>{
+  const i=ta('Paste a JWT (header.payload.signature)'),out=E('div');
+  const rel=s=>{const d=s-Date.now()/1e3,a=Math.abs(d),u=a<3600?[60,'min']:a<86400?[3600,'hours']:[86400,'days'],v=(a/u[0]).toFixed(1)+' '+u[1];return d<0?v+' ago':'in '+v};
+  i.oninput=()=>{out.innerHTML='';const p=i.value.trim().replace(/^Bearer\s+/i,'').split('.');if(p.length<2)return;
+    try{const h=JSON.parse(b64u(p[0])),pl=JSON.parse(b64u(p[1]));
+      out.append(E('h3',{textContent:'Header'}),E('pre',{className:'code',innerHTML:hl(JSON.stringify(h,null,2))}),E('h3',{textContent:'Payload'}),E('pre',{className:'code',innerHTML:hl(JSON.stringify(pl,null,2))}));
+      const cl=[['exp','Expires'],['iat','Issued at'],['nbf','Not before']].filter(([k])=>typeof pl[k]==='number');
+      if(cl.length){const t=E('div',{className:'panel2'});cl.forEach(([k,n])=>t.append(E('div',{innerHTML:`<b>${n}</b> (${k}): ${new Date(pl[k]*1e3).toLocaleString()} · <span class="mu">${rel(pl[k])}</span>`})));
+        if(typeof pl.exp==='number'){const ex=pl.exp*1e3<Date.now();t.append(E('div',{className:'st'+(ex?' err':''),textContent:ex?'⚠ Token is expired':'✔ Token is not expired'}))}out.append(t)}
+      out.append(E('p',{className:'mu',textContent:'The signature is not verified. Decoding happens only in your browser.'}))}
+    catch(e){out.append(E('p',{className:'st err',textContent:'Invalid JWT: '+e.message}))}};
+  el.append(i,out)}});
+
+tool({id:'base64',name:'Base64 Encoder / Decoder',cat:'Developer',icon:'🔤',desc:'UTF-8 text and file to Data URI',run:el=>{
+  const i=ta('Text, Base64 or a data: URI'),o=ta('Result',1),box=E('div'),pv=E('div');
+  const run=m=>{try{const v=i.value;
+    if(m==='enc')o.value=btoa(b2s(new TextEncoder().encode(v)));
+    else{const t=v.trim();if(t.startsWith('data:')){E('a',{href:t,download:'file'}).click();st(box,'Downloading decoded file…');return}
+      o.value=new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(t.replace(/\s/g,'').replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)))}
+    st(box,'Done ✔')}catch(e){st(box,'Invalid input: '+e.message,1)}};
+  el.append(i,E('p'),btn('Encode',()=>run('enc')),' ',btn('Decode',()=>run('dec')),' ',btn('Copy',e=>copy(o.value,e.target),'sm'),box,o,E('h3',{textContent:'File / image → Base64 Data URI'}));
+  picker(el,{label:'Drop a file or image here'},([f])=>{const r=new FileReader();r.onload=()=>{o.value=r.result;pv.innerHTML='';if(f.type.startsWith('image/'))pv.append(E('img',{src:r.result,style:'max-width:300px;border-radius:8px'}));st(box,`${f.name} · ${sz(f.size)} → ${sz(r.result.length)} as Data URI`)};r.readAsDataURL(f)});
+  el.append(pv)}});
+
+const lcs=(a,b)=>{const n=a.length,m=b.length,dp=Array.from({length:n+1},()=>new Uint32Array(m+1));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)dp[i][j]=a[i]===b[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+  const o=[];let i=0,j=0;while(i<n&&j<m){if(a[i]===b[j]){o.push([0,a[i]]);i++;j++}else if(dp[i+1][j]>=dp[i][j+1])o.push([-1,a[i++]]);else o.push([1,b[j++]])}
+  while(i<n)o.push([-1,a[i++]]);while(j<m)o.push([1,b[j++]]);return o};
+const wd=(a,b)=>{let x='',y='';lcs(a.split(/(\s+)/),b.split(/(\s+)/)).forEach(([t,s])=>{s=esc(s);if(!t){x+=s;y+=s}else if(t<0)x+=`<mark>${s}</mark>`;else y+=`<mark>${s}</mark>`});return[x,y]};
+tool({id:'diff',name:'Diff Checker',cat:'Developer',icon:'🔀',desc:'Line diff with inline word highlights',run:el=>{
+  const a=ta('Original text'),b=ta('Changed text'),out=E('div',{className:'code'}),box=E('div');
+  const go=()=>{try{const A=a.value.split('\n'),B=b.value.split('\n');if(A.length*B.length>2.5e7)throw Error('Inputs too large for in-browser diff');
+    out.innerHTML='';let r=[],ad=[],na=0,nd=0;
+    const line=(c,t,h)=>out.append(E('div',{className:'dl '+c,innerHTML:(c==='add'?'+ ':c==='del'?'- ':'  ')+(h??esc(t))}));
+    const flush=()=>{const m=Math.min(r.length,ad.length),px=[];for(let k=0;k<m;k++)px.push(wd(r[k],ad[k]));
+      r.forEach((t,k)=>line('del',t,px[k]&&px[k][0]));ad.forEach((t,k)=>line('add',t,px[k]&&px[k][1]));nd+=r.length;na+=ad.length;r=[];ad=[]};
+    lcs(A,B).forEach(([t,s])=>{if(t<0)r.push(s);else if(t>0)ad.push(s);else{flush();line('eq',s)}});flush();
+    st(box,na||nd?`${na} added · ${nd} removed`:'Identical ✔')}catch(e){st(box,e.message,1)}};
+  el.append(E('div',{className:'two'},a,b),E('p'),btn('Compare',go),box,E('br'),out)}});
+
+/* ============ Image tools ============ */
+tool({id:'imgcompress',name:'Image Compressor',cat:'Image',icon:'📉',desc:'Quality slider with live size savings',run:el=>
+  batch(el,{zip:'compressed.zip',controls:`${QS} <label>Format <select id="f"><option value="jpg">JPG</option><option value="webp">WebP</option></select></label>`,
+    fn:async(f,c)=>{const bm=await createImageBitmap(f),fmt=$('#f',c).value;return{blob:await enc(bm,bm.width,bm.height,fmt,$('#q',c).value/100),name:`${base(f.name)}-compressed.${fmt}`}}})});
+
+tool({id:'imgconvert',name:'Image Format Converter',cat:'Image',icon:'🔁',desc:'Bulk PNG / JPG / WebP / AVIF to JPG, PNG or WebP',run:el=>
+  batch(el,{zip:'converted.zip',controls:`<label>Convert to <select id="f"><option value="jpg">JPG</option><option value="png">PNG</option><option value="webp">WebP</option></select></label>${QS}<p class="mu">AVIF input works if your browser can decode AVIF.</p>`,
+    fn:async(f,c)=>{const bm=await createImageBitmap(f),fmt=$('#f',c).value;return{blob:await enc(bm,bm.width,bm.height,fmt,$('#q',c).value/100),name:`${base(f.name)}.${fmt}`}}})});
+
+tool({id:'exif',name:'Remove EXIF / Metadata',cat:'Image',icon:'🧼',desc:'Strip GPS, camera and other metadata',run:el=>
+  batch(el,{zip:'clean.zip',controls:'<p class="mu">Images are re-encoded from raw pixels, so GPS, camera model and all other metadata are dropped. JPEG/WebP re-encoding is very slightly lossy.</p>',
+    fn:async f=>{const bm=await createImageBitmap(f),fmt={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[f.type]||'png';return{blob:await enc(bm,bm.width,bm.height,fmt,.95),name:`${base(f.name)}-clean.${fmt}`}}})});
+
+tool({id:'resize',name:'Image Resizer & Cropper',cat:'Image',icon:'📐',desc:'Resize by pixels or %, lock ratio, crop',run:el=>{
+  const box=E('div');let bm;
+  picker(el,{accept:'image/*'},async([f])=>{try{bm=await createImageBitmap(f)}catch(e){return st(box,'Cannot read this image',1)}
+    box.innerHTML=`<p class="mu" id="info"></p><h3>Crop</h3><label><input type="checkbox" id="cr"> Enable crop</label>
+    <div id="cb" hidden>Aspect <select id="as"><option value="0">Free</option><option value="1">1:1</option><option value="1.3333">4:3</option><option value="1.7778">16:9</option><option value="1.5">3:2</option></select> <button class="sm" id="cc">Center crop</button><br><br>
+    X <input type="number" id="cx"> Y <input type="number" id="cy"> W <input type="number" id="cw"> H <input type="number" id="ch"></div>
+    <h3>Resize</h3><label>Mode <select id="m"><option value="px">Pixels</option><option value="pc">Percentage</option></select></label>
+    <div id="px">W <input type="number" id="w"> H <input type="number" id="h"> <label style="display:inline"><input type="checkbox" id="lk" checked> Lock aspect ratio</label></div>
+    <div id="pc" hidden>Scale <input type="number" id="p" value="50" min="1" max="500"> %</div>
+    <h3>Output</h3><select id="fmt"><option value="jpg">JPG</option><option value="png">PNG</option><option value="webp">WebP</option></select> <input type="range" id="q" min="1" max="100" value="90"><br><br>
+    <div id="pv"></div><br>`;
+    const g=id=>$('#'+id,box),crop=()=>g('cr').checked?{x:+g('cx').value,y:+g('cy').value,w:+g('cw').value,h:+g('ch').value}:{x:0,y:0,w:bm.width,h:bm.height};
+    const dims=()=>{const c=crop();return g('m').value==='pc'?[Math.round(c.w*g('p').value/100),Math.round(c.h*g('p').value/100)]:[+g('w').value,+g('h').value]};
+    const mk=()=>{const c=crop(),[w,h]=dims();if(!(w>0&&h>0&&c.w>0&&c.h>0))return null;const cv=E('canvas',{width:w,height:h}),x=cv.getContext('2d');if(g('fmt').value==='jpg'){x.fillStyle='#fff';x.fillRect(0,0,w,h)}x.drawImage(bm,c.x,c.y,c.w,c.h,0,0,w,h);return cv};
+    const draw=()=>{const cv=mk();if(!cv)return;cv.style.maxWidth='100%';g('pv').replaceChildren(cv);g('info').textContent=`${f.name} · original ${bm.width}×${bm.height} → output ${cv.width}×${cv.height}`};
+    const reset=()=>{const c=crop();g('w').value=c.w;g('h').value=c.h;draw()};
+    [g('cx').value,g('cy').value,g('cw').value,g('ch').value]=[0,0,bm.width,bm.height];
+    g('cr').onchange=()=>{g('cb').hidden=!g('cr').checked;reset()};
+    ['cx','cy','cw','ch'].forEach(k=>g(k).oninput=reset);
+    g('cc').onclick=()=>{const r=+g('as').value||bm.width/bm.height;let cw=bm.width,ch=Math.round(cw/r);if(ch>bm.height){ch=bm.height;cw=Math.round(ch*r)}
+      g('cx').value=Math.round((bm.width-cw)/2);g('cy').value=Math.round((bm.height-ch)/2);g('cw').value=cw;g('ch').value=ch;reset()};
+    g('m').onchange=()=>{g('px').hidden=g('m').value==='pc';g('pc').hidden=g('m').value==='px';draw()};
+    g('w').oninput=()=>{if(g('lk').checked){const c=crop();g('h').value=Math.round(g('w').value*c.h/c.w)}draw()};
+    g('h').oninput=()=>{if(g('lk').checked){const c=crop();g('w').value=Math.round(g('h').value*c.w/c.h)}draw()};
+    ['p','fmt','q'].forEach(k=>g(k).oninput=draw);reset();
+    box.append(btn('Download',async()=>{const cv=mk();if(!cv)return st(box,'Invalid size or crop',1);const fm=g('fmt').value;dl(await toBlob(cv,MIME[fm],g('q').value/100),`${base(f.name)}-${cv.width}x${cv.height}.${fm}`,MIME[fm])}))});
+  el.append(box)}});
+
+/* ============ Everyday & Security ============ */
+tool({id:'qr',name:'QR Code Generator',cat:'Everyday',icon:'▦',desc:'URL, text or Wi-Fi, export PNG / SVG',run:el=>{
+  const w=E('div',{innerHTML:`<label>Type <select id="t"><option value="u">URL / Text</option><option value="w">Wi-Fi</option></select></label>
+    <div id="a"><textarea id="txt" style="min-height:80px" placeholder="https://example.com or any text"></textarea></div>
+    <div id="b" hidden><label>Network name (SSID) <input type="text" id="ss"></label><label>Password <input type="text" id="pw"></label>
+    <label>Security <select id="sc"><option>WPA</option><option>WEP</option><option value="nopass">None</option></select></label><label style="display:inline"><input type="checkbox" id="hd"> Hidden network</label></div>
+    <label>Error correction <select id="ec"><option>L</option><option selected>M</option><option>Q</option><option>H</option></select></label>`}),out=E('div'),g=id=>$('#'+id,w);let qr;
+  const val=()=>{if(g('t').value==='u')return g('txt').value;const e=s=>s.replace(/([\\;,:"])/g,'\\$1');return g('ss').value?`WIFI:T:${g('sc').value};S:${e(g('ss').value)};P:${e(g('pw').value)};${g('hd').checked?'H:true;':''};`:''};
+  const draw=async()=>{await lib('qr');if(qrcode.stringToBytesFuncs&&qrcode.stringToBytesFuncs['UTF-8'])qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];
+    const v=val();out.innerHTML='';if(!v)return;qr=qrcode(0,g('ec').value);qr.addData(v);qr.make();out.append(E('div',{className:'qr',innerHTML:svg()}),E('br'),E('br'),btn('Download PNG',png),' ',btn('Download SVG',()=>dl(svg(),'qrcode.svg','image/svg+xml')))};
+  const svg=()=>{const n=qr.getModuleCount(),m=4;let d='';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(qr.isDark(r,c))d+=`M${c+m},${r+m}h1v1h-1z`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n+2*m} ${n+2*m}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`};
+  const png=async()=>{const n=qr.getModuleCount(),m=4,s=12,c=E('canvas',{width:(n+2*m)*s,height:(n+2*m)*s}),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#000';
+    for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(qr.isDark(r,k))x.fillRect((k+m)*s,(r+m)*s,s,s);dl(await toBlob(c,'image/png'),'qrcode.png','image/png')};
+  w.oninput=w.onchange=()=>{g('a').hidden=g('t').value!=='u';g('b').hidden=g('t').value!=='w';draw().catch(e=>{out.textContent=e.message})};
+  el.append(w,out)}});
+
+tool({id:'pwd',name:'Password & UUID Generator',cat:'Everyday',icon:'🔑',desc:'Strong random passwords and UUID v4',run:el=>{
+  const S={u:'ABCDEFGHIJKLMNOPQRSTUVWXYZ',l:'abcdefghijklmnopqrstuvwxyz',d:'0123456789',s:'!@#$%^&*()-_=+[]{};:,.?'};
+  const w=E('div',{innerHTML:`<h3>Password</h3><label>Length <input type="range" id="len" min="8" max="64" value="20"><output></output></label>
+    <label style="display:inline"><input type="checkbox" id="u" checked> A-Z</label> <label style="display:inline"><input type="checkbox" id="l" checked> a-z</label> <label style="display:inline"><input type="checkbox" id="d" checked> 0-9</label> <label style="display:inline"><input type="checkbox" id="s" checked> Symbols</label> <label style="display:inline"><input type="checkbox" id="am"> Avoid look-alikes (Il1O0o)</label>
+    <pre class="code" id="out" style="margin:12px 0;font-size:16px"></pre><p class="mu" id="en"></p>`}),g=id=>$('#'+id,w);let pass='';
+  const gen=()=>{const L=+g('len').value,am=g('am').checked,sets=['u','l','d','s'].filter(k=>g(k).checked).map(k=>am?S[k].replace(/[Il1O0o]/g,''):S[k]);
+    g('len').nextElementSibling.textContent=L;if(!sets.length){g('out').textContent='Select at least one character type';return}
+    const pool=sets.join(''),c=sets.map(s=>s[rnd(s.length)]);while(c.length<L)c.push(pool[rnd(pool.length)]);
+    for(let i=c.length-1;i>0;i--){const j=rnd(i+1);[c[i],c[j]]=[c[j],c[i]]}pass=c.join('');g('out').textContent=pass;g('en').textContent=`≈ ${Math.round(L*Math.log2(pool.length))} bits of entropy · generated with crypto.getRandomValues, never leaves your browser`};
+  w.oninput=w.onchange=gen;
+  const uid=()=>{const b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;const h=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');return `${h.slice(0,8)}-${h.slice(8,12)}-${h.slice(12,16)}-${h.slice(16,20)}-${h.slice(20)}`};
+  const un=E('input',{type:'number',min:1,max:100,value:5}),uo=ta('UUIDs',1);
+  el.append(w,btn('Regenerate',gen),' ',btn('Copy password',e=>copy(pass,e.target),'sm'),E('h3',{textContent:'UUID v4'}),'Count ',un,' ',btn('Generate',()=>{uo.value=Array.from({length:Math.min(100,Math.max(1,+un.value||1))},uid).join('\n')}),' ',btn('Copy',e=>copy(uo.value,e.target),'sm'),E('p'),uo);gen()}});
+
+/* ---- ADD YOUR OWN TOOL: copy this, change fields, done. It appears on the home page automatically. ----
+tool({id:'base64',name:'Base64',cat:'Developer',icon:'🔤',desc:'Encode / decode text',run:el=>{
+  const i=E('textarea'),o=E('textarea');
+  el.append(i,btn('Encode',()=>o.value=btoa(unescape(encodeURIComponent(i.value)))),o)}});
+-------------------------------------------------------------------------------------------------------- */
+
+/* ============ Router / UI ============ */
+const COFFEE='https://buymeacoffee.com/puneet.saini',MAIL='puneets750@gmail.com';
+const app=$('#app');
+const CATS=['PDF','Image','Developer','Everyday','Convert']; // section order; new categories are appended automatically
+const home=()=>{
+  document.title='LocalTools – free tools, your files never leave your device';
+  app.innerHTML='';const wrap=E('div');app.append(wrap);const q=$('#sq').value.toLowerCase().trim();
+  const cats=[...new Set([...CATS,...T.map(t=>t.cat)])];let any=false;
+  cats.forEach(c=>{const ts=T.filter(t=>t.cat===c&&(t.name+' '+t.desc+' '+t.cat).toLowerCase().includes(q));if(!ts.length)return;any=true;
+    wrap.append(E('h2',{textContent:c}));const g=E('div',{className:'grid'});
+    ts.forEach(t=>g.append(E('a',{className:'card',href:'#'+t.id,innerHTML:`<i>${t.icon}</i><b>${esc(t.name)}</b><span>${esc(t.desc)}</span>`})));wrap.append(g)});
+  if(!any)wrap.append(E('p',{className:'mu',textContent:'No tool matches your search.'}));
+};
+const shell=(title,desc,run)=>{
+  document.title=title+' – LocalTools';app.innerHTML='';
+  const body=E('div',{className:'panel'}),area=E('div'),side=E('div',{className:'ad side',textContent:'Ad space · 300×600 (sidebar)'});side.dataset.slot='side';
+  body.append(E('a',{href:'#',textContent:'← All tools',style:'color:var(--mu)'}),E('h1',{textContent:title}),E('p',{className:'mu',textContent:desc}),area);
+  app.append(E('div',{className:'layout'},body,side));
+  try{run(area)}catch(e){st(area,e.message,1)}
+};
+const contact=a=>{a.innerHTML=`<p>Questions, bug reports, or a tool you would like to see here? Email me:</p>
+  <p><a class="hb" href="mailto:${MAIL}?subject=LocalTools%20feedback">✉️ ${MAIL}</a></p>
+  <h3>Support this project</h3><p class="mu">Every tool is free, with no sign-up. If they saved you some time, you can buy me a coffee.</p>
+  <a class="hb coffee" target="_blank" rel="noopener" href="${COFFEE}">☕ Buy me a coffee</a>`};
+const route=()=>{const h=location.hash.slice(1);
+  if(h==='contact')return shell('Contact & Support','Get in touch or support the project',contact);
+  const t=T.find(x=>x.id===h);t?shell(t.name,t.desc+' · processed locally, nothing is uploaded.',t.run):home()};
+$('#sq').oninput=()=>location.hash?location.hash='':home();
+addEventListener('hashchange',route);route();
+
+/* Visitor counter: the ONLY network call besides loading libraries. Sends no file data.
+   Counts each browser once (localStorage flag). Third-party service: counterapi.dev */
+(async()=>{try{let seen=0;try{seen=localStorage.getItem('lt_seen')}catch(e){}
+  const r=await fetch('https://api.counterapi.dev/v1/localtools-puneet750/visitors/'+(seen?'':'up')),j=await r.json();
+  if(!seen)try{localStorage.setItem('lt_seen',1)}catch(e){}
+  $('#cnt').textContent='👥 '+Number(j.count).toLocaleString()+' users'}catch(e){}})();
+</script>
+</body>
+</html>
