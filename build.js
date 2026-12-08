@@ -1,7 +1,7 @@
 // Generates one clean-URL page per tool plus sitemap.xml into ./_site, from index.html.
 //   Local:   node build.js && npx http-server _site -p 8080      (then open http://localhost:8080/)
 //   GitHub:  the Actions workflow runs this on every push and publishes _site (nothing generated is committed).
-// Static files other than index.html (images, favicon...) go in ./public and are copied into _site as-is.
+// Static files: put them in the repo root (robots.txt, google*.html, favicon, images, CNAME) or in ./public; they are copied into _site as-is.
 const fs = require('fs'), path = require('path');
 const BASE = (process.env.SITE_URL || 'https://puneetsaini-me.github.io/localtool/').replace(/\/?$/, '/');
 const OUT = path.join(__dirname, '_site');
@@ -15,6 +15,11 @@ fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 fs.writeFileSync(path.join(OUT, 'index.html'), src);                       // home page
 if (fs.existsSync(path.join(__dirname, 'public'))) fs.cpSync(path.join(__dirname, 'public'), OUT, { recursive: true });
+// Root-level static files that must be served as-is: robots.txt, Google verification file, favicon, CNAME, images...
+const STATIC = /^(robots\.txt|google[\w-]*\.html|favicon[\w.-]*|CNAME|\.nojekyll|[\w-]+\.(png|jpg|jpeg|svg|ico|webp|webmanifest))$/i;
+for (const f of fs.readdirSync(__dirname)) {
+  if (STATIC.test(f) && fs.statSync(path.join(__dirname, f)).isFile()) { fs.copyFileSync(path.join(__dirname, f), path.join(OUT, f)); console.log('copied', f); }
+}
 
 for (const t of tools) {
   const url = BASE + t.id + '/';
