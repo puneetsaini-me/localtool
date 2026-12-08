@@ -3,7 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LocalTools – free tools, your files never leave your device</title>
+<meta name="page" content="">
+<meta name="root" content="">
+<title>LocalTools – Free Private PDF, JSON, Image & Code Tools in Your Browser</title>
+<meta name="description" content="Merge and split PDFs, compress images, format JSON, and minify JS/CSS/HTML 100% locally in your browser. Zero file uploads, free forever.">
+<link rel="canonical" href="https://puneetsaini-me.github.io/localtool/">
+<meta property="og:title" content="LocalTools – Free Browser-Based Developer &amp; PDF Tools">
+<meta property="og:description" content="Merge PDFs, format JSON, and minify JS/CSS/HTML 100% locally. Your files never leave your device.">
+<meta property="og:url" content="https://puneetsaini-me.github.io/localtool/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "LocalTools",
+  "url": "https://puneetsaini-me.github.io/localtool/",
+  "description": "Free client-side PDF, image, JSON, and code minifier utilities that run 100% locally in your browser.",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "All",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+}
+</script>
 <style>
 :root{--bg:#0f1117;--card:#181b24;--tx:#e8eaf0;--mu:#9aa0b5;--ac:#ff6b4a;--bd:#2a2e3d;color-scheme:dark}
 *{box-sizing:border-box}
@@ -58,14 +79,16 @@ input[type=number],input[type=text]{padding:6px 8px}input[type=number]{width:96p
 h3{margin:18px 0 6px;font-size:15px}input[type=range]{width:240px;vertical-align:middle}output{margin-left:8px}
 .qr{background:#fff;padding:12px;border-radius:8px;display:inline-block}.qr svg{width:260px;height:260px;display:block}
 .row img{border-radius:4px}
+#about{max-width:1180px;margin:10px auto 0;padding:0 20px;color:var(--mu);font-size:14px}
+#about h2{margin:22px 0 8px}#about ul{padding-left:20px;margin:0}#about li{margin:4px 0}#about a{color:var(--tx)}#about a:hover{color:var(--ac)}
 iframe{width:100%;height:480px;border:1px solid var(--bd);border-radius:8px;background:#fff}
 </style>
 </head>
 <body>
 <header>
-  <a href="#">Local<b>Tools</b></a>
+  <a href="./">Local<b>Tools</b></a>
   <input type="search" id="sq" placeholder="Search tools…">
-  <nav><a class="hb" href="#contact">✉️ Contact</a><a class="hb coffee" href="https://buymeacoffee.com/puneet.saini" target="_blank" rel="noopener">☕ Buy me a coffee</a></nav>
+  <nav><a class="hb" href="contact/">✉️ Contact</a><a class="hb coffee" href="https://buymeacoffee.com/puneet.saini" target="_blank" rel="noopener">☕ Buy me a coffee</a></nav>
 </header>
 <main>
   <!-- AD SLOT: top. Replace the inner text with your AdSense / ad network code. -->
@@ -73,6 +96,45 @@ iframe{width:100%;height:480px;border:1px solid var(--bd);border-radius:8px;back
   <div id="app"></div>
   <div class="ad bottom" data-slot="bottom">Ad space · 728×90 / responsive</div>
 </main>
+<section id="about">
+  <h2>About LocalTools</h2>
+  <p>LocalTools is a free collection of PDF, image, developer and everyday utilities that run entirely in your web browser. Your files are processed on your own device and are never uploaded to a server, so there is nothing to sign up for and no file size limit imposed by a website.</p>
+
+  <h2>PDF tools</h2>
+  <ul>
+    <li><a href="merge/">Merge PDF</a>: combine several PDF files into one document and put them in any order.</li>
+    <li><a href="split/">Split PDF</a>: split a PDF by page ranges, or save every page as its own file.</li>
+    <li><a href="remove/">Remove Pages</a>: delete unwanted pages from a PDF.</li>
+    <li><a href="extract/">Extract Pages</a>: pull selected pages out of a PDF into a new file.</li>
+    <li><a href="organize/">Organize PDF</a>: reorder, rotate and delete pages using page thumbnails.</li>
+    <li><a href="scan/">Scan / Images to PDF</a>: turn photos, scans or camera shots into a single PDF.</li>
+    <li><a href="pdf2jpg/">PDF to JPG</a>: convert every PDF page to a JPG image, downloaded as a ZIP.</li>
+    <li><a href="word2pdf/">Word to PDF</a>: convert a .docx file to PDF with basic formatting.</li>
+  </ul>
+
+  <h2>Image tools</h2>
+  <ul>
+    <li><a href="imgcompress/">Image Compressor</a>: reduce image size with a quality slider and see the savings live.</li>
+    <li><a href="imgconvert/">Image Format Converter</a>: bulk convert PNG, JPG, WebP or AVIF images to JPG, PNG or WebP.</li>
+    <li><a href="exif/">Remove EXIF / Metadata</a>: strip GPS location, camera details and other metadata from photos.</li>
+    <li><a href="resize/">Image Resizer &amp; Cropper</a>: resize by pixels or percentage with aspect ratio lock, and crop images.</li>
+  </ul>
+
+  <h2>Developer tools</h2>
+  <ul>
+    <li><a href="json/">JSON Formatter &amp; Validator</a>: beautify, validate and minify JSON with syntax highlighting and a collapsible tree view.</li>
+    <li><a href="codemin/">JS / CSS / HTML Minifier &amp; Formatter</a>: compress or pretty-print JavaScript, CSS and HTML.</li>
+    <li><a href="jwt/">JWT Decoder</a>: inspect a JSON Web Token header, payload and expiry time.</li>
+    <li><a href="base64/">Base64 Encoder / Decoder</a>: encode and decode UTF-8 text, or turn a file or image into a Base64 data URI.</li>
+    <li><a href="diff/">Diff Checker</a>: compare two texts line by line with word-level highlights.</li>
+  </ul>
+
+  <h2>Everyday and security tools</h2>
+  <ul>
+    <li><a href="qr/">QR Code Generator</a>: create QR codes for links, text or Wi-Fi networks and export them as PNG or SVG.</li>
+    <li><a href="pwd/">Password &amp; UUID Generator</a>: generate strong random passwords and UUID v4 identifiers.</li>
+  </ul>
+</section>
 <footer>🔒 Your files never leave your device · <span id="cnt"></span><br>The only network calls are loading tool libraries and an anonymous visitor counter.</footer>
 
 <script>
@@ -357,22 +419,25 @@ tool({id:'base64',name:'Base64',cat:'Developer',icon:'🔤',desc:'Encode / decod
 -------------------------------------------------------------------------------------------------------- */
 
 /* ============ Router / UI ============ */
+/* Each tool lives at its own clean URL (/json/, /merge/ ...). build.js generates those pages from this file
+   and sets <meta name="page"> (tool id) and <meta name="root"> (relative path back to the site root). */
 const COFFEE='https://buymeacoffee.com/puneet.saini',MAIL='puneets750@gmail.com';
-const app=$('#app');
+const app=$('#app'),meta=n=>($(`meta[name="${n}"]`)||{}).content||'';
+const PAGE=meta('page'),ROOT=meta('root'); // both '' on the home page
 const CATS=['PDF','Image','Developer','Everyday','Convert']; // section order; new categories are appended automatically
 const home=()=>{
-  document.title='LocalTools – free tools, your files never leave your device';
+  document.title='LocalTools – Free Private PDF, JSON, Image & Code Tools in Your Browser';
   app.innerHTML='';const wrap=E('div');app.append(wrap);const q=$('#sq').value.toLowerCase().trim();
   const cats=[...new Set([...CATS,...T.map(t=>t.cat)])];let any=false;
   cats.forEach(c=>{const ts=T.filter(t=>t.cat===c&&(t.name+' '+t.desc+' '+t.cat).toLowerCase().includes(q));if(!ts.length)return;any=true;
     wrap.append(E('h2',{textContent:c}));const g=E('div',{className:'grid'});
-    ts.forEach(t=>g.append(E('a',{className:'card',href:'#'+t.id,innerHTML:`<i>${t.icon}</i><b>${esc(t.name)}</b><span>${esc(t.desc)}</span>`})));wrap.append(g)});
+    ts.forEach(t=>g.append(E('a',{className:'card',href:ROOT+t.id+'/',innerHTML:`<i>${t.icon}</i><b>${esc(t.name)}</b><span>${esc(t.desc)}</span>`})));wrap.append(g)});
   if(!any)wrap.append(E('p',{className:'mu',textContent:'No tool matches your search.'}));
 };
 const shell=(title,desc,run)=>{
   document.title=title+' – LocalTools';app.innerHTML='';
   const body=E('div',{className:'panel'}),area=E('div'),side=E('div',{className:'ad side',textContent:'Ad space · 300×600 (sidebar)'});side.dataset.slot='side';
-  body.append(E('a',{href:'#',textContent:'← All tools',style:'color:var(--mu)'}),E('h1',{textContent:title}),E('p',{className:'mu',textContent:desc}),area);
+  body.append(E('a',{href:ROOT||'./',textContent:'← All tools',style:'color:var(--mu)'}),E('h1',{textContent:title}),E('p',{className:'mu',textContent:desc}),area);
   app.append(E('div',{className:'layout'},body,side));
   try{run(area)}catch(e){st(area,e.message,1)}
 };
@@ -380,15 +445,17 @@ const contact=a=>{a.innerHTML=`<p>Questions, bug reports, or a tool you would li
   <p><a class="hb" href="mailto:${MAIL}?subject=LocalTools%20feedback">✉️ ${MAIL}</a></p>
   <h3>Support this project</h3><p class="mu">Every tool is free, with no sign-up. If they saved you some time, you can buy me a coffee.</p>
   <a class="hb coffee" target="_blank" rel="noopener" href="${COFFEE}">☕ Buy me a coffee</a>`};
-const route=()=>{const h=location.hash.slice(1);
-  if(h==='contact')return shell('Contact & Support','Get in touch or support the project',contact);
-  const t=T.find(x=>x.id===h);t?shell(t.name,t.desc+' · processed locally, nothing is uploaded.',t.run):home()};
-$('#sq').oninput=()=>location.hash?location.hash='':home();
-addEventListener('hashchange',route);route();
+const route=()=>{$('#about').hidden=!!PAGE;
+  if(PAGE==='contact')return shell('Contact & Support','Get in touch or support the project',contact);
+  const t=T.find(x=>x.id===PAGE);t?shell(t.name,t.desc+' · processed locally, nothing is uploaded.',t.run):home()};
+const q0=new URLSearchParams(location.search).get('q');if(q0)$('#sq').value=q0;
+$('#sq').oninput=()=>{if(!PAGE)home()};                                                       // live filter on the home page
+$('#sq').onkeydown=e=>{if(e.key==='Enter'&&PAGE)location.href=ROOT+'?q='+encodeURIComponent($('#sq').value)}; // Enter elsewhere → home results
+route();
 
-/* Visitor counter. Needs your own tiny Cloudflare Worker (see below); paste its URL here.
+/* Visitor counter. Needs your own tiny Cloudflare Worker (see worker.js); paste its URL below.
    Leave empty to hide the counter. Sends no file data. Counts each browser once (localStorage flag). */
-const COUNTER_URL='https://sweet-bonus-4940.careerxp365.workers.dev'; // e.g. 'https://localtools-counter.YOURNAME.workers.dev'
+const COUNTER_URL='https://sweet-bonus-4940.careerxp365.workers.dev';
 (async()=>{if(!COUNTER_URL)return;try{let seen=0;try{seen=localStorage.getItem('lt_seen')}catch(e){}
   const r=await fetch(COUNTER_URL+(seen?'':'?hit=1'));if(!r.ok)throw Error('counter HTTP '+r.status);const j=await r.json();
   if(!seen)try{localStorage.setItem('lt_seen',1)}catch(e){}
