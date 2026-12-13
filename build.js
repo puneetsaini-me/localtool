@@ -160,7 +160,7 @@ const missing = tools.filter(t => !SEO[t.id]).map(t => t.id);
 if (missing.length) console.warn('WARNING: no SEO entry for', missing.join(', '), '(they get a generic title; add them to SEO in build.js)');
 
 const seoSection = x => `<section id="seo">
-  <h2>${esc(x.h)}</h2>
+  <h1>${esc(x.h)}</h1>
   <p>${esc(x.p)}</p>
   <h2>How to use it</h2>
   <ol>${x.s.map(i => `<li>${esc(i)}</li>`).join('')}</ol>
