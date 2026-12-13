@@ -179,6 +179,14 @@ for (const f of fs.readdirSync(__dirname)) {
   if (STATIC.test(f) && fs.statSync(path.join(__dirname, f)).isFile()) { fs.copyFileSync(path.join(__dirname, f), path.join(OUT, f)); console.log('copied', f); }
 }
 
+// IndexNow: publish the key file (its content is just the key) at the site root so Bing/Yandex can verify ownership.
+const IK = process.env.INDEXNOW_KEY;
+if (IK) {
+  if (!/^[A-Za-z0-9-]{8,128}$/.test(IK)) throw new Error('INDEXNOW_KEY must be 8-128 characters: letters, digits or dashes');
+  fs.writeFileSync(path.join(OUT, IK + '.txt'), IK);
+  console.log('wrote IndexNow key file', IK + '.txt');
+}
+
 const pages = [...tools, { id: 'contact', name: 'Contact & Support', desc: 'Get in touch or support LocalTools' }];
 for (const t of pages) {
   const x = SEO[t.id] || { t: `${t.name} – Free & Private | LocalTools`, d: `${t.name}: ${t.desc}. Free, runs 100% in your browser.` };
@@ -197,6 +205,7 @@ for (const t of pages) {
     .replace(/("description": )"[^"]*"/, `$1${JSON.stringify(x.d)}`)
     // the generic About block is replaced by content specific to this tool (or removed on the contact page)
     .replace(/<section id="about">[\s\S]*?<\/section>/, SEO[t.id] && SEO[t.id].p ? seoSection(x) : '')
+    .replace(/src="(logo[\w-]*\.png)"/g, 'src="../$1"')   // header logo path on tool pages
     .replace(/href="\.\/"/g, 'href="../"')          // static links: ./ → ../   and   json/ → ../json/
     .replace(/href="(\w+)\/"/g, 'href="../$1/"');
   fs.mkdirSync(path.join(OUT, t.id), { recursive: true });
