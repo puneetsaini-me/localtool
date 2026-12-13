@@ -81,6 +81,9 @@ h3{margin:18px 0 6px;font-size:15px}input[type=range]{width:240px;vertical-align
 .row img{border-radius:4px}
 #about{max-width:1180px;margin:10px auto 0;padding:0 20px;color:var(--mu);font-size:14px}
 #about h2{margin:22px 0 8px}#about ul{padding-left:20px;margin:0}#about li{margin:4px 0}#about a{color:var(--tx)}#about a:hover{color:var(--ac)}
+#seo{max-width:1180px;margin:10px auto 0;padding:0 20px;color:var(--mu);font-size:14px}
+#seo h2{margin:22px 0 8px;color:var(--tx);font-size:17px;text-transform:none;letter-spacing:0}#seo h3{margin:14px 0 4px;color:var(--tx);font-size:15px}
+#seo p{margin:4px 0}#seo ol,#seo ul{padding-left:20px;margin:4px 0}#seo li{margin:4px 0}#seo a{color:var(--tx)}#seo a:hover{color:var(--ac)}
 iframe{width:100%;height:480px;border:1px solid var(--bd);border-radius:8px;background:#fff}
 </style>
 </head>
@@ -435,7 +438,7 @@ const home=()=>{
   if(!any)wrap.append(E('p',{className:'mu',textContent:'No tool matches your search.'}));
 };
 const shell=(title,desc,run)=>{
-  document.title=title+' – LocalTools';app.innerHTML='';
+  app.innerHTML='';
   const body=E('div',{className:'panel'}),area=E('div'),side=E('div',{className:'ad side',textContent:'Ad space · 300×600 (sidebar)'});side.dataset.slot='side';
   body.append(E('a',{href:ROOT||'./',textContent:'← All tools',style:'color:var(--mu)'}),E('h1',{textContent:title}),E('p',{className:'mu',textContent:desc}),area);
   app.append(E('div',{className:'layout'},body,side));
@@ -445,7 +448,7 @@ const contact=a=>{a.innerHTML=`<p>Questions, bug reports, or a tool you would li
   <p><a class="hb" href="mailto:${MAIL}?subject=LocalTools%20feedback">✉️ ${MAIL}</a></p>
   <h3>Support this project</h3><p class="mu">Every tool is free, with no sign-up. If they saved you some time, you can buy me a coffee.</p>
   <a class="hb coffee" target="_blank" rel="noopener" href="${COFFEE}">☕ Buy me a coffee</a>`};
-const route=()=>{$('#about').hidden=!!PAGE;
+const route=()=>{const ab=$('#about');if(ab)ab.hidden=!!PAGE;
   if(PAGE==='contact')return shell('Contact & Support','Get in touch or support the project',contact);
   const t=T.find(x=>x.id===PAGE);t?shell(t.name,t.desc+' · processed locally, nothing is uploaded.',t.run):home()};
 const q0=new URLSearchParams(location.search).get('q');if(q0)$('#sq').value=q0;
