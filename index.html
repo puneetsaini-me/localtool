@@ -97,6 +97,10 @@ h3{margin:18px 0 6px;font-size:15px}input[type=range]{width:240px;vertical-align
 .noads .ad{display:none}.noads .layout{grid-template-columns:1fr}
 .ttl{font-size:2em;font-weight:700;margin:.67em 0}
 #seo h1{margin:22px 0 8px;color:var(--tx);font-size:22px;line-height:1.3}
+.cs{position:relative;overflow:hidden;touch-action:none;user-select:none;cursor:crosshair;margin:12px 0;border-radius:4px}
+.cs canvas{display:block}
+.cs .sel{position:absolute;border:2px solid #fff;box-sizing:border-box;box-shadow:0 0 0 9999px rgba(0,0,0,.55);cursor:move}
+.cs .sel i{position:absolute;width:16px;height:16px;background:var(--ac);border:2px solid #fff;border-radius:50%;box-sizing:border-box;transform:translate(-50%,-50%)}
 iframe{width:100%;height:480px;border:1px solid var(--bd);border-radius:8px;background:#fff}
 </style>
 </head>
@@ -374,6 +378,7 @@ tool({id:'resize',name:'Image Resizer & Cropper',cat:'Image',icon:'📐',desc:'R
   picker(el,{accept:'image/*'},async([f])=>{try{bm=await createImageBitmap(f)}catch(e){return st(box,'Cannot read this image',1)}
     box.innerHTML=`<p class="mu" id="info"></p><h3>Crop</h3><label><input type="checkbox" id="cr"> Enable crop</label>
     <div id="cb" hidden>Aspect <select id="as"><option value="0">Free</option><option value="1">1:1</option><option value="1.3333">4:3</option><option value="1.7778">16:9</option><option value="1.5">3:2</option></select> <button class="sm" id="cc">Center crop</button><br><br>
+    <p class="mu" style="margin:6px 0">Drag the box to move it, drag the dots to resize, or drag on the picture to draw a new box.</p><div id="cs"></div>
     X <input type="number" id="cx"> Y <input type="number" id="cy"> W <input type="number" id="cw"> H <input type="number" id="ch"></div>
     <h3>Resize</h3><label>Mode <select id="m"><option value="px">Pixels</option><option value="pc">Percentage</option></select></label>
     <div id="px">W <input type="number" id="w"> H <input type="number" id="h"> <label style="display:inline"><input type="checkbox" id="lk" checked> Lock aspect ratio</label></div>
@@ -386,10 +391,41 @@ tool({id:'resize',name:'Image Resizer & Cropper',cat:'Image',icon:'📐',desc:'R
     const draw=()=>{const cv=mk();if(!cv)return;cv.style.maxWidth='100%';g('pv').replaceChildren(cv);g('info').textContent=`${f.name} · original ${bm.width}×${bm.height} → output ${cv.width}×${cv.height}`};
     const reset=()=>{const c=crop();g('w').value=c.w;g('h').value=c.h;draw()};
     [g('cx').value,g('cy').value,g('cw').value,g('ch').value]=[0,0,bm.width,bm.height];
-    g('cr').onchange=()=>{g('cb').hidden=!g('cr').checked;reset()};
-    ['cx','cy','cw','ch'].forEach(k=>g(k).oninput=reset);
+    /* ---- visual crop: drag the box to move, drag a dot to resize, drag outside the box to draw a new one ---- */
+    const aw=Math.max(200,Math.min(640,box.clientWidth-4)),fit=Math.max(bm.width/aw,bm.height/420,1),dw=Math.round(bm.width/fit),dh=Math.round(bm.height/fit),kx=bm.width/dw,ky=bm.height/dh;
+    const cs=g('cs'),cvs=E('canvas',{width:dw,height:dh}),selEl=E('div',{className:'sel'});cvs.getContext('2d').drawImage(bm,0,0,dw,dh);
+    cs.className='cs';cs.style.width=dw+'px';cs.style.height=dh+'px';
+    const HP={nw:[0,0],n:[50,0],ne:[100,0],e:[100,50],se:[100,100],s:[50,100],sw:[0,100],w:[0,50]},CUR={nw:'nwse',se:'nwse',ne:'nesw',sw:'nesw',n:'ns',s:'ns',e:'ew',w:'ew'};
+    Object.entries(HP).forEach(([n,[l,t]])=>{const i=E('i',{style:`left:${l}%;top:${t}%;cursor:${CUR[n]}-resize`});i.dataset.h=n;selEl.append(i)});
+    cs.append(cvs,selEl);
+    let sel={x:0,y:0,w:dw,h:dh},drag=null,raf=0;
+    const paint=()=>Object.assign(selEl.style,{left:sel.x+'px',top:sel.y+'px',width:sel.w+'px',height:sel.h+'px'});
+    const toInputs=()=>{const x=Math.round(sel.x*kx),y=Math.round(sel.y*ky);g('cx').value=x;g('cy').value=y;g('cw').value=Math.max(1,Math.min(Math.round(sel.w*kx),bm.width-x));g('ch').value=Math.max(1,Math.min(Math.round(sel.h*ky),bm.height-y));cancelAnimationFrame(raf);raf=requestAnimationFrame(reset)};
+    const fromInputs=()=>{sel={x:+g('cx').value/kx,y:+g('cy').value/ky,w:+g('cw').value/kx,h:+g('ch').value/ky};paint()};
+    /* anchor (ax,ay) stays fixed; dx/dy say which way the box grows from it (0 = centred / unchanged). Keeps the chosen aspect ratio. */
+    const place=(ax,ay,dx,dy,px,py,s)=>{const r=+g('as').value||0;let x,y,w,h;
+      if(!r){if(dx){w=Math.min(Math.abs(px-ax),dx>0?dw-ax:ax);x=dx>0?ax:ax-w}else{x=s.x;w=s.w}
+        if(dy){h=Math.min(Math.abs(py-ay),dy>0?dh-ay:ay);y=dy>0?ay:ay-h}else{y=s.y;h=s.h}}
+      else{w=dx?Math.abs(px-ax):Math.abs(py-ay)*r;const rx=dx>0?dw-ax:dx<0?ax:2*Math.min(ax,dw-ax),ry=dy>0?dh-ay:dy<0?ay:2*Math.min(ay,dh-ay);
+        w=Math.min(w,rx,ry*r);h=w/r;x=dx>0?ax:dx<0?ax-w:ax-w/2;y=dy>0?ay:dy<0?ay-h:ay-h/2}
+      return{x,y,w:Math.max(w,1),h:Math.max(h,1)}};
+    const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+    cs.onpointerdown=e=>{const b=cs.getBoundingClientRect(),h=e.target.dataset.h||'';
+      drag={s:{...sel},sx:e.clientX-b.left,sy:e.clientY-b.top,h,mode:h?'h':e.target===selEl?'move':'new'};cs.setPointerCapture(e.pointerId);e.preventDefault()};
+    cs.onpointermove=e=>{if(!drag)return;const b=cs.getBoundingClientRect(),px=clamp(e.clientX-b.left,0,dw),py=clamp(e.clientY-b.top,0,dh),s=drag.s;
+      if(drag.mode==='move')sel={...s,x:clamp(s.x+px-drag.sx,0,dw-s.w),y:clamp(s.y+py-drag.sy,0,dh-s.h)};
+      else if(drag.mode==='h'){const H=drag.h,dx=H.includes('e')?1:H.includes('w')?-1:0,dy=H.includes('s')?1:H.includes('n')?-1:0;
+        sel=place(dx>0?s.x:dx<0?s.x+s.w:s.x+s.w/2,dy>0?s.y:dy<0?s.y+s.h:s.y+s.h/2,dx,dy,px,py,s)}
+      else sel=place(drag.sx,drag.sy,px>=drag.sx?1:-1,py>=drag.sy?1:-1,px,py,s);
+      paint();toInputs()};
+    cs.onpointerup=cs.onpointercancel=()=>{drag=null};
+    g('cr').onchange=()=>{const on=g('cr').checked;g('cb').hidden=!on;
+      if(on&&+g('cw').value>=bm.width&&+g('ch').value>=bm.height){const w=Math.round(bm.width*.8),h=Math.round(bm.height*.8);g('cx').value=Math.round((bm.width-w)/2);g('cy').value=Math.round((bm.height-h)/2);g('cw').value=w;g('ch').value=h}
+      if(on){fromInputs();if(+g('as').value)g('cc').click()}reset()};
+    g('as').onchange=()=>{if(g('cr').checked)g('cc').click()};   // choosing an aspect re-fits the box
+    ['cx','cy','cw','ch'].forEach(k=>g(k).oninput=()=>{fromInputs();reset()});
     g('cc').onclick=()=>{const r=+g('as').value||bm.width/bm.height;let cw=bm.width,ch=Math.round(cw/r);if(ch>bm.height){ch=bm.height;cw=Math.round(ch*r)}
-      g('cx').value=Math.round((bm.width-cw)/2);g('cy').value=Math.round((bm.height-ch)/2);g('cw').value=cw;g('ch').value=ch;reset()};
+      g('cx').value=Math.round((bm.width-cw)/2);g('cy').value=Math.round((bm.height-ch)/2);g('cw').value=cw;g('ch').value=ch;fromInputs();reset()};
     g('m').onchange=()=>{g('px').hidden=g('m').value==='pc';g('pc').hidden=g('m').value==='px';draw()};
     g('w').oninput=()=>{if(g('lk').checked){const c=crop();g('h').value=Math.round(g('w').value*c.h/c.w)}draw()};
     g('h').oninput=()=>{if(g('lk').checked){const c=crop();g('w').value=Math.round(g('h').value*c.w/c.h)}draw()};
