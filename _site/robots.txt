@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://puneetsaini-me.github.io/localtool/sitemap.xml

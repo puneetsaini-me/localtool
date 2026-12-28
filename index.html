@@ -102,6 +102,8 @@ h3{margin:18px 0 6px;font-size:15px}input[type=range]{width:240px;vertical-align
 .cs canvas{display:block}
 .cs .sel{position:absolute;border:2px solid #fff;box-sizing:border-box;box-shadow:0 0 0 9999px rgba(0,0,0,.55);cursor:move}
 .cs .sel i{position:absolute;width:16px;height:16px;background:var(--ac);border:2px solid #fff;border-radius:50%;box-sizing:border-box;transform:translate(-50%,-50%)}
+.drop.has{border-style:solid;border-color:var(--ac);background:rgba(255,107,74,.08);color:var(--tx)}
+.drop.has b{font-size:16px;word-break:break-all}
 iframe{width:100%;height:480px;border:1px solid var(--bd);border-radius:8px;background:#fff}
 </style>
 </head>
@@ -130,6 +132,7 @@ iframe{width:100%;height:480px;border:1px solid var(--bd);border-radius:8px;back
     <li><a href="organize/">Organize PDF</a>: reorder, rotate and delete pages using page thumbnails.</li>
     <li><a href="scan/">Scan / Images to PDF</a>: turn photos, scans or camera shots into a single PDF.</li>
     <li><a href="pdf2jpg/">PDF to JPG</a>: convert every PDF page to a JPG image, downloaded as a ZIP.</li>
+    <li><a href="compress/">Compress PDF</a>: reduce the file size of a PDF, from a light lossless pass to strong image compression.</li>
     <li><a href="word2pdf/">Word to PDF</a>: convert a .docx file to PDF with basic formatting.</li>
   </ul>
 
@@ -183,7 +186,9 @@ const rng=(s,n)=>{const o=[];s.split(',').forEach(p=>{p=p.trim();if(!p)return;le
 const picker=(el,{accept,multiple,label='Drop files here or click to choose',cam},cb)=>{
   const inp=E('input',{type:'file',accept,multiple:!!multiple,hidden:true});
   const z=E('div',{className:'drop',textContent:label,onclick:()=>inp.click()});
-  const go=fs=>fs.length&&cb([...fs]);
+  const go=fs=>{if(!fs.length)return;
+    if(!multiple){z.classList.add('has');z.innerHTML=`<b>📄 ${esc(fs[0].name)}</b><br><span class="mu">${sz(fs[0].size)} · click or drop to choose another file</span>`}   // show which file is selected
+    cb([...fs])};
   inp.onchange=()=>{go(inp.files);inp.value=''};
   z.ondragover=e=>{e.preventDefault();z.classList.add('on')};z.ondragleave=()=>z.classList.remove('on');
   z.ondrop=e=>{e.preventDefault();z.classList.remove('on');go(e.dataTransfer.files)};
@@ -202,12 +207,13 @@ const multi=(el,{accept,min,text,cam,go})=>{
 
 /* Single-PDF tool with a small form */
 const one=(el,form,text,act)=>{
-  const body=E('div');el.append(body);
+  const body=E('div');
   picker(el,{accept:'.pdf'},async([f])=>{
     try{await lib('pdflib');const doc=await PDFLib.PDFDocument.load(await f.arrayBuffer(),{ignoreEncryption:true}),n=doc.getPageCount();
-      body.innerHTML=`<p class="mu">${esc(f.name)} · ${n} pages</p>${form}`;
+      body.innerHTML=`<p class="mu">${n} pages · ${sz(f.size)}</p>${form}`;
       body.append(btn(text,async()=>{try{st(body,'Working…');await act(doc,n,f,body);st(body,'Done ✔ Nothing was uploaded.')}catch(e){st(body,e.message,1)}}));
     }catch(e){st(body,'Could not read PDF: '+e.message,1)}});
+  el.append(body);
 };
 const subset=async(doc,idx)=>{const o=await PDFLib.PDFDocument.create();(await o.copyPages(doc,idx)).forEach(p=>o.addPage(p));return o};
 
@@ -261,6 +267,153 @@ tool({id:'pdf2jpg',name:'PDF to JPG',cat:'PDF',icon:'🖼️',desc:'Every page a
     for(let i=1;i<=pdf.numPages;i++){const p=await pdf.getPage(i),v=p.getViewport({scale:2}),c=E('canvas',{width:v.width,height:v.height});await p.render({canvasContext:c.getContext('2d'),viewport:v}).promise;z.file(`page-${i}.jpg`,await toBlob(c));st(box,`Page ${i}/${pdf.numPages}…`)}
     dl(await z.generateAsync({type:'blob'}),base(f.name)+'_images.zip','application/zip');st(box,'Done ✔ Nothing was uploaded.')}catch(e){st(box,e.message,1)}})}});
 
+/* Compress PDF engine. Works on pdf-lib's object model, entirely in the browser:
+   1. strip invisible extras (metadata, thumbnails, optionally accessibility tags)  2. drop objects nothing points to
+   3. shrink embedded images (JPEG, RGB/gray/indexed Flate)                          4. re-deflate every other stream at maximum level */
+/*OPT-START*/
+const pdfParts=doc=>{                                    // how many stream bytes are images, fonts, or everything else
+  const {PDFRawStream,PDFName}=PDFLib,N=s=>PDFName.of(s),t={images:0,fonts:0,rest:0};
+  for(const [,o] of doc.context.enumerateIndirectObjects()){if(!(o instanceof PDFRawStream))continue;
+    const d=o.dict,s=String(d.get(N('Subtype'))||''),n=o.getContentsSize();
+    if(s==='/Image')t.images+=n;else if(d.has(N('Length1'))||/^\/(Type1C|CIDFontType0C|OpenType)$/.test(s))t.fonts+=n;else t.rest+=n}
+  return t};
+const stripPdf=(doc,level)=>{                             // level 1: metadata, thumbnails, app data.  level 2: also accessibility (tag) tree
+  const N=s=>PDFLib.PDFName.of(s),cat=doc.catalog;
+  ['Metadata','PieceInfo',...(level>1?['StructTreeRoot','MarkInfo']:[])].forEach(k=>cat.delete(N(k)));
+  for(const p of doc.getPages())['Thumb','PieceInfo','Metadata',...(level>1?['StructParents']:[])].forEach(k=>p.node.delete(N(k)))};
+const prunePdf=doc=>{                                     // delete every object that cannot be reached from the document root
+  const {PDFRef,PDFArray,PDFDict,PDFStream}=PDFLib,ctx=doc.context,seen=new Set(),stack=[ctx.trailerInfo.Root,ctx.trailerInfo.Info];
+  while(stack.length){const o=stack.pop();if(!o)continue;
+    if(o instanceof PDFRef){const k=o.toString();if(seen.has(k))continue;seen.add(k);stack.push(ctx.lookup(o))}
+    else if(o instanceof PDFArray){for(let i=0;i<o.size();i++)stack.push(o.get(i))}
+    else if(o instanceof PDFDict){for(const [,v] of o.entries())stack.push(v)}
+    else if(o instanceof PDFStream)stack.push(o.dict)}
+  let n=0;for(const [ref] of ctx.enumerateIndirectObjects())if(!seen.has(ref.toString())){ctx.delete(ref);n++}
+  return n};
+const dedupePdf=doc=>{                                    // identical streams (same dict + bytes) become one object, every reference is redirected
+  const {PDFRawStream,PDFRef,PDFArray,PDFDict,PDFStream}=PDFLib,ctx=doc.context,seen=new Map(),alias=new Map();
+  for(const [ref,o] of ctx.enumerateIndirectObjects()){if(!(o instanceof PDFRawStream))continue;
+    const c=o.getContents();if(c.length<512)continue;let h=2166136261;for(let i=0;i<c.length;i++)h=Math.imul(h^c[i],16777619);
+    const key=c.length+':'+(h>>>0)+':'+[...o.dict.entries()].filter(([k])=>String(k)!=='/Length').map(([k,v])=>k+'='+v).sort().join(';'),p=seen.get(key);
+    if(p&&p.c.every((b,i)=>b===c[i]))alias.set(ref.toString(),p.ref);else if(!p)seen.set(key,{ref,c})}
+  if(!alias.size)return 0;
+  const fix=v=>v instanceof PDFRef&&alias.has(v.toString())?alias.get(v.toString()):v;
+  const fixIn=o=>{if(o instanceof PDFDict){for(const [k,v] of o.entries()){const n=fix(v);if(n!==v)o.set(k,n);else fixIn(v)}}
+    else if(o instanceof PDFArray){for(let i=0;i<o.size();i++){const v=o.get(i),n=fix(v);if(n!==v)o.set(i,n);else fixIn(v)}}};
+  for(const [,o] of ctx.enumerateIndirectObjects())fixIn(o instanceof PDFStream?o.dict:o);
+  fixIn(ctx.trailerInfo.Root);
+  return alias.size};
+const recompressStreams=doc=>{                            // zlib level 9 for every Flate stream; plain streams get compressed too
+  const {PDFRawStream,PDFName,PDFArray}=PDFLib,N=s=>PDFName.of(s),ctx=doc.context;let n=0,saved=0;
+  for(const [ref,o] of ctx.enumerateIndirectObjects()){if(!(o instanceof PDFRawStream))continue;
+    try{const d=o.dict,ty=String(d.get(N('Type'))||'');if(ty==='/XRef'||ty==='/ObjStm')continue;
+      let f=d.get(N('Filter'));if(f instanceof PDFArray&&f.size()===1)f=ctx.lookup(f.get(0));
+      const raw=o.getContents();let out;
+      if(!f){if(raw.length<100)continue;out=pako.deflate(raw,{level:9});if(out.length>=raw.length)continue;d.set(N('Filter'),N('FlateDecode'))}
+      else if(String(f)==='/FlateDecode'){out=pako.deflate(pako.inflate(raw),{level:9});if(out.length>=raw.length)continue}
+      else continue;
+      ctx.assign(ref,PDFRawStream.of(d,out));n++;saved+=raw.length-out.length}catch(e){/* leave this stream as it was */}}
+  return{n,saved}};
+const shrinkImages=async(doc,q,progress)=>{
+  const {PDFName,PDFRawStream,PDFArray,PDFBool,decodePDFRawStream}=PDFLib,N=s=>PDFName.of(s),ctx=doc.context,why={};
+  const skip=r=>{why[r]=(why[r]||0)+1};
+  const all=ctx.enumerateIndirectObjects().filter(([,o])=>o instanceof PDFRawStream&&String(o.dict.get(N('Subtype')))==='/Image');
+  const masks=new Set(all.map(([,o])=>o.dict.get(N('SMask'))).filter(Boolean).map(String));   // an image used as another image's transparency mask must stay 8-bit gray
+  const maxSide=Math.round(600+q*20);                       // quality 10..95 caps the longest side at about 800..2500 px
+  const baseN=c=>{c=ctx.lookup(c);if(c instanceof PDFName)return{'/DeviceRGB':3,'/DeviceGray':1,'/DeviceCMYK':4}[String(c)]||0;
+    if(c instanceof PDFArray&&String(c.get(0))==='/ICCBased'){const icc=ctx.lookup(c.get(1));return icc?.dict?.get(N('N'))?.asNumber()||0}return 0};
+  let done=0,idx=0,found=0;
+  for(const [ref,obj] of all){
+    progress&&progress(++idx,all.length);
+    try{
+      if(masks.has(String(ref)))continue;
+      const d=obj.dict,get=k=>ctx.lookup(d.get(N(k))),w=get('Width')?.asNumber(),h=get('Height')?.asNumber(),bpc=get('BitsPerComponent')?.asNumber();
+      if(!w||!h||w*h<16000)continue;                        // small images are not worth touching
+      found++;
+      if(get('ImageMask')===PDFBool.True||d.has(N('Mask'))){skip('masked');continue}
+      const sm=get('SMask');if(sm&&sm.dict&&sm.dict.has(N('Matte'))){skip('masked');continue}
+      let f=get('Filter');if(f instanceof PDFArray&&f.size()===1)f=ctx.lookup(f.get(0));
+      const fn=f?String(f):'',cs=get('ColorSpace');let nc=0,pal=null,pc=0;
+      if(cs instanceof PDFArray&&String(cs.get(0))==='/Indexed'){
+        pc=baseN(cs.get(1));const lk=ctx.lookup(cs.get(3));pal=lk instanceof PDFRawStream?decodePDFRawStream(lk).decode():lk.asBytes();nc=1;if(pc!==1&&pc!==3){skip('colour space');continue}}
+      else nc=baseN(cs);
+      if(!nc){skip('colour space');continue}
+      const dv=d.has(N('Decode'))?get('Decode').asArray().map(x=>x.asNumber()).join(','):'';
+      if(nc===4?dv!=='1,0,1,0,1,0,1,0':dv){skip('colour space');continue}   // only the usual inverted-CMYK JPEG is understood; other Decode arrays could flip colours
+      let src;
+      if(fn==='/DCTDecode')src=await createImageBitmap(new Blob([obj.getContents()],{type:'image/jpeg'}));
+      else if(fn==='/FlateDecode'&&nc!==4&&(pal?[1,2,4,8].includes(bpc):bpc===8)){
+        const raw=decodePDFRawStream(obj).decode(),rb=pal?Math.ceil(w*bpc/8):w*nc;if(raw.length<rb*h){skip('damaged');continue}
+        const px=new ImageData(w,h),m=(1<<bpc)-1;
+        for(let y=0,o=0;y<h;y++)for(let x=0;x<w;x++,o+=4){let r,g,b;
+          if(pal){const v=(raw[y*rb+((x*bpc)>>3)]>>(8-bpc-((x*bpc)&7)))&m,k=Math.min(v,pal.length/pc-1)*pc;r=pal[k];g=pc===3?pal[k+1]:r;b=pc===3?pal[k+2]:r}
+          else{const k=y*rb+x*nc;r=raw[k];g=nc===3?raw[k+1]:r;b=nc===3?raw[k+2]:r}
+          px.data[o]=r;px.data[o+1]=g;px.data[o+2]=b;px.data[o+3]=255}
+        const c0=E('canvas',{width:w,height:h});c0.getContext('2d').putImageData(px,0,0);src=c0;
+      }else{skip('image format');continue}                  // JPEG2000, CCITT, JBIG2, 16-bit...: leave alone
+      const sc=Math.min(1,maxSide/Math.max(w,h)),nw=Math.max(1,Math.round(w*sc)),nh=Math.max(1,Math.round(h*sc)),c=E('canvas',{width:nw,height:nh}),x=c.getContext('2d');
+      x.fillStyle='#fff';x.fillRect(0,0,nw,nh);x.imageSmoothingQuality='high';x.drawImage(src,0,0,nw,nh);
+      const bytes=new Uint8Array(await (await toBlob(c,'image/jpeg',q/100)).arrayBuffer());
+      c.width=c.height=0;if(src.close)src.close();
+      if(bytes.length>=obj.getContentsSize()*0.92){skip('already compact');continue}   // only swap when it is clearly smaller
+      const nd=ctx.obj({Type:'XObject',Subtype:'Image',Width:nw,Height:nh,ColorSpace:'DeviceRGB',BitsPerComponent:8,Filter:'DCTDecode'}),smr=d.get(N('SMask'));
+      if(smr)nd.set(N('SMask'),smr);
+      ctx.assign(ref,PDFRawStream.of(nd,bytes));done++;
+    }catch(e){skip('error')}
+  }
+  return{found,done,why};
+};
+const optimizePdf=async(doc,{q,strip,progress})=>{
+  stripPdf(doc,strip);
+  let pruned=prunePdf(doc);const dup=dedupePdf(doc);if(dup)pruned+=prunePdf(doc);
+  const parts=pdfParts(doc),img=await shrinkImages(doc,q,progress),rc=recompressStreams(doc);
+  return{pruned,dup,parts,img,rc};
+};
+/*OPT-END*/
+
+tool({id:'compress',name:'Compress PDF',cat:'PDF',icon:'📦',desc:'Reduce PDF file size: Extreme, Recommended or Less',run:el=>{
+  const PRE={ext:30,rec:60,less:80},HINT={
+    ext:'Extreme: image quality 30, images capped at about 1200 px, and accessibility tags are removed. Smallest file, visibly softer photos.',
+    rec:'Recommended: image quality 60. Good balance of size and look.',
+    less:'Less: image quality 80. Keeps photos sharp, saves less.',
+    custom:'Custom: image quality set by the slider.'};
+  el.oninput=el.onchange=e=>{const q=$('#q',el),pre=$('#pre',el);if(!q)return;
+    if(e&&e.target===pre&&PRE[pre.value])q.value=PRE[pre.value];else if(e&&e.target===q)pre.value=Object.keys(PRE).find(k=>PRE[k]==q.value)||'custom';
+    q.nextElementSibling.textContent=q.value;const img=$('#lv',el).value==='img';$('#dpiw',el).hidden=!img;
+    $('#hint',el).textContent=img?'Turns every page into an image. Only use this for scanned PDFs: text can no longer be selected, and a normal text PDF gets bigger.':HINT[pre.value]};
+  one(el,`<label>Compression level <select id="pre"><option value="ext">Extreme compression (smallest file)</option><option value="rec" selected>Recommended</option><option value="less">Less compression (best quality)</option><option value="custom">Custom (use the slider)</option></select></label>
+  <label>Image quality <input type="range" id="q" min="10" max="95" value="60"><output>60</output>%</label>
+  <label>Mode <select id="lv"><option value="smart" selected>Smart: shrink images, clean up, keep text selectable</option><option value="img">Pages as images: for scanned PDFs only</option></select></label>
+  <label id="dpiw" hidden>Resolution <select id="dpi"><option value="72">72 dpi (smallest)</option><option value="100">100 dpi</option><option value="150" selected>150 dpi</option></select></label>
+  <p class="mu" id="hint">${HINT.rec}</p><p class="mu" id="res" style="white-space:pre-line"></p>`,'Compress',async(doc,n,f,b)=>{
+    const lv=$('#lv',b).value,q=+$('#q',b).value,res=$('#res',b);res.textContent='';let out,note='',mix='';
+    if(doc.isEncrypted)throw Error('This PDF is password protected. Remove the password first, then compress it.');
+    if(lv==='smart'){
+      await lib('pako');
+      const d=await PDFLib.PDFDocument.load(await f.arrayBuffer(),{ignoreEncryption:true});       // fresh copy each run, so repeated runs never compound
+      const r=await optimizePdf(d,{q,strip:$('#pre',b).value==='ext'?2:1,progress:(i,t)=>st(b,`Shrinking image ${i}/${t}…`)});
+      st(b,'Saving…');out=await d.save({useObjectStreams:true});
+      const P=r.parts,bits=[];
+      if(r.img.found)bits.push(`${r.img.done} of ${r.img.found} images shrunk`);
+      const left=Object.entries(r.img.why).filter(([k])=>k!=='already compact').map(([k,v])=>`${v} ${k}`).join(', ');if(left)bits.push(`left alone: ${left}`);
+      if(r.dup)bits.push(`${r.dup} duplicate objects merged`);if(r.rc.n)bits.push(`${r.rc.n} streams recompressed`);if(r.pruned)bits.push(`${r.pruned} unused objects removed`);
+      note=bits.join(' · ')||'nothing to optimise';
+      mix=`Inside this PDF: images ${sz(P.images)} · fonts ${sz(P.fonts)} · text & other ${sz(P.rest)}`;
+      if(P.images<(P.images+P.fonts+P.rest)*0.15)mix+='\nMost of this file is text and fonts. Those cannot be shrunk much without damaging the text, so savings are small. Scanned or photo PDFs shrink a lot more.';
+    }else{
+      await lib('pdfjs');const dpi=+$('#dpi',b).value,pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise,o=await PDFLib.PDFDocument.create();
+      for(let i=1;i<=pdf.numPages;i++){st(b,`Compressing page ${i}/${pdf.numPages}…`);
+        const p=await pdf.getPage(i),v1=p.getViewport({scale:1}),v=p.getViewport({scale:Math.min(dpi/72,4000/Math.max(v1.width,v1.height))}),c=E('canvas',{width:Math.round(v.width),height:Math.round(v.height)}),x=c.getContext('2d');
+        x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await p.render({canvasContext:x,viewport:v}).promise;
+        const img=await o.embedJpg(await (await toBlob(c,'image/jpeg',q/100)).arrayBuffer());o.addPage([v1.width,v1.height]).drawImage(img,{x:0,y:0,width:v1.width,height:v1.height});c.width=c.height=0}
+      out=await o.save();note=`pages saved as ${dpi} dpi images`;
+    }
+    if(out.length>=f.size)throw Error(lv==='smart'
+      ?`The result (${sz(out.length)}) is not smaller than the original (${sz(f.size)}): ${note}.${mix?'\n'+mix:''}`
+      :`The result (${sz(out.length)}) is not smaller than the original (${sz(f.size)}). Lower the quality or resolution, or use Smart mode. Pages as images only helps scanned PDFs.`);
+    res.textContent=`${sz(f.size)} → ${sz(out.length)} (-${((1-out.length/f.size)*100).toFixed(0)}%) · ${note}${mix?'\n'+mix:''}`;
+    dl(out,base(f.name)+'_compressed.pdf')})}});
+
 tool({id:'word2pdf',name:'Word to PDF',cat:'Convert',icon:'📄',desc:'.docx to PDF (basic formatting)',run:el=>{
   const box=E('div');el.append(box);
   picker(el,{accept:'.docx'},async([f])=>{try{await lib('mammoth');const r=await mammoth.convertToHtml({arrayBuffer:await f.arrayBuffer()});
@@ -269,7 +422,7 @@ tool({id:'word2pdf',name:'Word to PDF',cat:'Convert',icon:'📄',desc:'.docx to 
     box.append(fr,E('br'),btn('Save as PDF',()=>fr.contentWindow.print()))}catch(e){st(box,e.message,1)}})}});
 
 /* ============ Shared helpers for the new tools ============ */
-Object.assign(LIBS,{bjs:CDN+'js-beautify/1.15.1/beautify.min.js',bcss:CDN+'js-beautify/1.15.1/beautify-css.min.js',bhtml:CDN+'js-beautify/1.15.1/beautify-html.min.js',terser:'https://cdn.jsdelivr.net/npm/terser@5.31.0/dist/bundle.min.js',qr:CDN+'qrcode-generator/1.4.4/qrcode.min.js'});
+Object.assign(LIBS,{bjs:CDN+'js-beautify/1.15.1/beautify.min.js',bcss:CDN+'js-beautify/1.15.1/beautify-css.min.js',bhtml:CDN+'js-beautify/1.15.1/beautify-html.min.js',terser:'https://cdn.jsdelivr.net/npm/terser@5.31.0/dist/bundle.min.js',qr:CDN+'qrcode-generator/1.4.4/qrcode.min.js',pako:CDN+'pako/2.1.0/pako.min.js'});
 const copy=(t,b)=>{navigator.clipboard.writeText(t);if(b){const o=b.textContent;b.textContent='Copied ✔';setTimeout(()=>b.textContent=o,1200)}};
 const sz=n=>n>1048576?(n/1048576).toFixed(2)+' MB':(n/1024).toFixed(1)+' KB';
 const ta=(ph,ro)=>E('textarea',{placeholder:ph||'',readOnly:!!ro});
